@@ -1,7 +1,11 @@
 """Tests for installing actionlint from the Windows zip archive."""
 
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -13,16 +17,17 @@ INSTALL_STEP_RE = re.compile(
     re.MULTILINE,
 )
 UNZIP_COMMAND_RE = re.compile(r"(?:^|[);|&])[ \t]*(?:command[ \t]+)?unzip(?=[ \t]|$)", re.MULTILINE)
-CHECKSUM_RE = re.compile(r"^[ \t]*echo .*\|[ \t]+\$SHA256 --check[ \t]*$", re.MULTILINE)
+CHECKSUM_COMMAND = 'echo "$ARCHIVE_SHA256  $RUNNER_TEMP/$ARCHIVE" | $SHA256 --check'
+CHECKSUM_RE = re.compile(rf"^[ \t]*{re.escape(CHECKSUM_COMMAND)}[ \t]*$", re.MULTILINE)
 ZIP_EXTRACTION_RE = re.compile(
-    r"^[ \t]*\*\.zip\)[ \t]+python -c '[^\n]*\bzipfile\.ZipFile\(sys\.argv\[1\]\)"
-    r'''\.extract\("actionlint\.exe", sys\.argv\[2\]\)' "\$RUNNER_TEMP/\$ARCHIVE" "\$RUNNER_TEMP/bin"[ \t]+;;$''',
+    r"^[ \t]*\*\.zip\)[ \t]+python -c '(?P<program>[^'\n]*\bzipfile\.ZipFile\(sys\.argv\[1\]\)"
+    r'''\.extract\("actionlint\.exe", sys\.argv\[2\]\))' "\$RUNNER_TEMP/\$ARCHIVE" "\$RUNNER_TEMP/bin"[ \t]+;;$''',
     re.MULTILINE,
 )
 
 
 def validate_actionlint_install(content):
-    """Require the install step to verify the archive before extracting actionlint.exe with Python."""
+    """Return the ZIP extraction program after checking that archive verification precedes it."""
     step = INSTALL_STEP_RE.search(content)
     if not step:
         raise ValueError("Platforms workflow is missing the actionlint install step")
@@ -35,6 +40,7 @@ def validate_actionlint_install(content):
     checksum = CHECKSUM_RE.search(body)
     if not checksum or checksum.start() >= extraction.start():
         raise ValueError("Actionlint archive checksum must be checked before extraction")
+    return extraction.group("program")
 
 
 class PlatformsWorkflowTests(unittest.TestCase):
@@ -44,16 +50,60 @@ class PlatformsWorkflowTests(unittest.TestCase):
         """Load the Platforms workflow as text."""
         self.content = (WORKFLOWS / "platforms.yml").read_text(encoding="utf-8")
 
+    def assert_extracts_only_actionlint(self, program):
+        """Run the ZIP program and require the expected executable as its sole output."""
+        expected = b"actionlint fixture"
+        with tempfile.TemporaryDirectory() as directory:
+            archive = Path(directory) / "actionlint.zip"
+            outdir = Path(directory) / "bin"
+            outdir.mkdir()
+            with zipfile.ZipFile(archive, "w") as fixture:
+                fixture.writestr("actionlint.exe", expected)
+                fixture.writestr("README.txt", b"unrelated archive member")
+
+            subprocess.run([sys.executable, "-c", program, archive, outdir], timeout=30, check=True)
+
+            executable = outdir / "actionlint.exe"
+            self.assertEqual(list(outdir.iterdir()), [executable], "ZIP program must produce only actionlint.exe")
+            self.assertEqual(executable.read_bytes(), expected)
+
     def test_install_checks_checksum_then_extracts_with_python(self):
-        """Accept the live install step only when both commands are in order."""
-        validate_actionlint_install(self.content)
+        """Check command order and run the live Windows extraction program."""
+        program = validate_actionlint_install(self.content)
+        self.assert_extracts_only_actionlint(program)
+
+    def test_rejects_incorrect_checksum(self):
+        """Reject a different digest or archive and require checksum verification mode."""
+        replacements = (
+            ("$ARCHIVE_SHA256", "$SHA256_OTHER"),
+            ("$RUNNER_TEMP/$ARCHIVE", "$RUNNER_TEMP/other.zip"),
+            (" --check", ""),
+        )
+        for original, replacement in replacements:
+            with self.subTest(original=original, replacement=replacement):
+                command = CHECKSUM_COMMAND.replace(original, replacement, 1)
+                content = self.content.replace(CHECKSUM_COMMAND, command, 1)
+                with self.assertRaisesRegex(ValueError, "checksum must be checked"):
+                    validate_actionlint_install(content)
+
+    def test_rejects_missing_or_extra_zip_output(self):
+        """Reject a ZIP program that leaves the output empty or extracts the extra member."""
+        program = validate_actionlint_install(self.content)
+        mutations = (
+            program.replace("zipfile.ZipFile(", "f = lambda: zipfile.ZipFile(", 1),
+            program.replace('.extract("actionlint.exe", sys.argv[2])', ".extractall(sys.argv[2])", 1),
+        )
+        for mutated in mutations:
+            with self.subTest(program=mutated):
+                with self.assertRaisesRegex(AssertionError, "must produce only actionlint.exe"):
+                    self.assert_extracts_only_actionlint(mutated)
 
     def test_rejects_original_unzip_command(self):
         """Reject the original Windows branch even with checksum verification."""
         old_workflow = (
             "      - name: Install actionlint, lefthook and GNU make\n"
             "        run: |\n"
-            '          echo "$ARCHIVE_SHA256  $RUNNER_TEMP/$ARCHIVE" | $SHA256 --check\n'
+            f"          {CHECKSUM_COMMAND}\n"
             '          case "$ARCHIVE" in\n'
             '            *.zip) unzip -q "$RUNNER_TEMP/$ARCHIVE" actionlint.exe -d "$RUNNER_TEMP/bin" ;;\n'
             "          esac\n"
@@ -69,7 +119,7 @@ class PlatformsWorkflowTests(unittest.TestCase):
 
     def test_rejects_checksum_after_extraction(self):
         """Reject the install step when checksum verification follows extraction."""
-        checksum = '          echo "$ARCHIVE_SHA256  $RUNNER_TEMP/$ARCHIVE" | $SHA256 --check\n'
+        checksum = f"          {CHECKSUM_COMMAND}\n"
         content = self.content.replace(checksum, "", 1)
         content = content.replace("          esac\n", f"          esac\n{checksum}", 1)
         with self.assertRaisesRegex(ValueError, "before extraction"):
