@@ -1,4 +1,11 @@
-"""Tests for installing actionlint from the Windows zip archive."""
+"""Tests for installing actionlint from the Windows zip archive.
+
+The repository bans exec(), so these tests use sys.executable to run the
+Python program from the tracked .github/workflows/platforms.yml or a mutation
+built by the test. The subprocess call uses an argument list, no shell, and a
+30-second timeout. These constraints justify the Bandit B404 and B603 markers
+and the Semgrep subprocess-audit marker on the subprocess import and call.
+"""
 
 import re
 import subprocess  # nosec B404
@@ -61,7 +68,7 @@ class PlatformsWorkflowTests(unittest.TestCase):
                 fixture.writestr("actionlint.exe", expected)
                 fixture.writestr("README.txt", b"unrelated archive member")
 
-            # argv list from sys.executable and the tracked workflow, no shell.
+            # See the module docstring.
             # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit
             subprocess.run(  # nosec B603
                 [sys.executable, "-c", program, archive, outdir], timeout=30, check=True
