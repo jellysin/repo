@@ -1,7 +1,6 @@
 """Tests for installing actionlint from the Windows zip archive."""
 
 import re
-# The tests run the tracked workflow's own Python program.
 import subprocess  # nosec B404
 import sys
 import tempfile
@@ -64,7 +63,7 @@ class PlatformsWorkflowTests(unittest.TestCase):
 
             # argv list from sys.executable and the tracked workflow, no shell.
             # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit
-            subprocess.run(  # nosec B603  # noqa: S603
+            subprocess.run(  # nosec B603
                 [sys.executable, "-c", program, archive, outdir], timeout=30, check=True
             )
 
