@@ -1,7 +1,8 @@
 """Tests for installing actionlint from the Windows zip archive."""
 
 import re
-import subprocess
+# The tests run the tracked workflow's own Python program.
+import subprocess  # nosec B404
 import sys
 import tempfile
 import unittest
@@ -61,7 +62,11 @@ class PlatformsWorkflowTests(unittest.TestCase):
                 fixture.writestr("actionlint.exe", expected)
                 fixture.writestr("README.txt", b"unrelated archive member")
 
-            subprocess.run([sys.executable, "-c", program, archive, outdir], timeout=30, check=True)
+            # argv list from sys.executable and the tracked workflow, no shell.
+            # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit
+            subprocess.run(  # nosec B603  # noqa: S603
+                [sys.executable, "-c", program, archive, outdir], timeout=30, check=True
+            )
 
             executable = outdir / "actionlint.exe"
             self.assertEqual(list(outdir.iterdir()), [executable], "ZIP program must produce only actionlint.exe")
@@ -94,9 +99,11 @@ class PlatformsWorkflowTests(unittest.TestCase):
             program.replace('.extract("actionlint.exe", sys.argv[2])', ".extractall(sys.argv[2])", 1),
         )
         for mutated in mutations:
-            with self.subTest(program=mutated):
-                with self.assertRaisesRegex(AssertionError, "must produce only actionlint.exe"):
-                    self.assert_extracts_only_actionlint(mutated)
+            with (
+                self.subTest(program=mutated),
+                self.assertRaisesRegex(AssertionError, "must produce only actionlint.exe"),
+            ):
+                self.assert_extracts_only_actionlint(mutated)
 
     def test_rejects_original_unzip_command(self):
         """Reject the original Windows branch even with checksum verification."""
