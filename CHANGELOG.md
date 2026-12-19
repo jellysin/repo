@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.6](https://github.com/jellysin/repo/compare/v1.0.5...v1.0.6) (2026-12-19)
+
+
+### Bug Fixes
+
+* **ci:** extract actionlint on Windows with Python zipfile ([#104](https://github.com/jellysin/repo/issues/104)) ([b69c6d2](https://github.com/jellysin/repo/commit/b69c6d2e446ab0aafd3894a1038aa3b70a4ad671)), closes [#103](https://github.com/jellysin/repo/issues/103)
+
 ## [1.0.5](https://github.com/jellysin/repo/compare/v1.0.4...v1.0.5) (2026-11-06)
 
 
