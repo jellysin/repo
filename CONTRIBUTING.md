@@ -8,9 +8,11 @@ CI uses SHA-pinned shared tooling to validate plugin repository structure, plugi
 repository allowlisting, pinned Actions and policy documents. It also runs actionlint and
 the tests in `tests/`.
 
-The job `server-check` loads `manifest.json` into a real Jellyfin 12.2 server and fails
+The job `server-check` loads `manifest.json` into a real Jellyfin 12.4 server and fails
 when the server withholds an entry, for example a version whose `targetAbi` is above the
-server. The same job proves the check in both directions with two generated files: the
+server. On Jellyfin 12.0 and 12.1 it expects exactly the versions each server can run:
+`scripts/manifest_checks.py split` sorts them by `targetAbi`, and the server must offer the
+first group and withhold the second. The same job proves the check in both directions with two generated files: the
 server must offer the `floor` fixture and must refuse the `wrong-abi` fixture with its
 `does not offer` line. Keep that negative case when changing the job.
 
