@@ -121,3 +121,18 @@ set from release 1.0.1, which was withdrawn without a tag, until release 1.0.4; 
 the release-helper check refuses every release PR, because the PR raises the manifest
 version before its tag exists. Do not set it again; if a release PR repeats entries of an
 earlier release, fix the missing tag instead.
+
+## Preview the catalog guide
+
+The [Pages workflow](.github/workflows/pages.yml) pins the Last.fm site's build
+dependencies and asset checker together. Use the Python version in
+[`.python-version`](.python-version) and run these commands from the repository root.
+
+```sh
+ref=$(awk '/repository: jellysin\/plugin-lastfm/{getline; print $2}' .github/workflows/pages.yml)
+mkdir -p build
+curl --fail --location --max-time 60 "https://raw.githubusercontent.com/jellysin/plugin-lastfm/$ref/.config/docs/requirements.txt" -o build/site-requirements.txt
+python3 -m venv build/docs-venv
+build/docs-venv/bin/python -m pip install --require-hashes -r build/site-requirements.txt
+build/docs-venv/bin/mkdocs build --strict
+```

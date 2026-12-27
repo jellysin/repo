@@ -1,14 +1,15 @@
 # Get started
 
 Add the JellySin Plugin Repository to your Jellyfin 12 server to install and update
-verified JellySin plugins from the web dashboard.
+JellySin plugins from the web dashboard.
 
 ## Requirements
 
 - A running **Jellyfin 12** server.
 - Administrator access to the Jellyfin web dashboard.
 - Outbound HTTPS access from the Jellyfin server to `raw.githubusercontent.com` (to
-  read `manifest.json`) and `github.com` (to download plugin release archives).
+  read `manifest.json`), `github.com` and `release-assets.githubusercontent.com`
+  (to download plugin release archives).
 - A server version at or above the plugin version's `targetAbi`. Each entry in
   [`manifest.json`](https://github.com/jellysin/repo/blob/main/manifest.json) states
   its own `targetAbi`. JellySin Last.fm needs Jellyfin 12.4 or later from version 0.6.1
@@ -37,7 +38,7 @@ https://raw.githubusercontent.com/jellysin/repo/main/manifest.json
 
 </div>
 
-Installing any Jellyfin plugin runs its code inside your server. Provenance checks
+Installing any Jellyfin plugin runs its code inside your server. For updater-generated entries, provenance checks
 confirm that the allowlisted workflow built the release, while source review remains
 separate; see [How plugins are checked](how-plugins-are-checked.md).
 
@@ -56,7 +57,9 @@ Published versions stay in `manifest.json` permanently. When a plugin publishes 
 verified release, the updater adds the new entry without removing older versions.
 
 If the new entry's `targetAbi` is at or below your Jellyfin server version, Jellyfin
-offers the update and loads the new version after the next server restart.
+offers the update. If automatic updates are off, install the offered version in
+**Dashboard > Plugins**. Once installation finishes, restart Jellyfin to load the
+new version.
 
 New upstream releases do not appear here immediately. The repository updater polls on a
 twice-hourly schedule, and its pull request must pass CI and merge to `main` before the
@@ -79,7 +82,8 @@ these items first:
   checks pass and the pull request merges. After merge, `raw.githubusercontent.com` can
   cache the previous file for a few minutes.
 - **Outbound HTTPS from the server:** Check the Jellyfin server log for connection or
-  TLS errors to `raw.githubusercontent.com` or `github.com`.
+  TLS errors to `raw.githubusercontent.com`, `github.com` or
+  `release-assets.githubusercontent.com`.
 
 ## Remove the repository
 

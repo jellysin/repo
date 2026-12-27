@@ -1,6 +1,5 @@
 # Documentation site, published by .github/workflows/pages.yml.
-# Build: python3 -m venv build/docs-venv && build/docs-venv/bin/pip install
-# --require-hashes -r .config/docs/requirements.txt && build/docs-venv/bin/mkdocs build --strict
+# See CONTRIBUTING.md for the pinned site build.
 site_name: JellySin Catalog
 site_url: https://jellysin.github.io/repo/
 site_description: Install and update JellySin Last.fm from the Jellyfin 12 dashboard. Copy the plugin repository URL, check server compatibility and verify releases.

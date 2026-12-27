@@ -54,9 +54,9 @@ identifiers.
 
 ## How a plugin gets listed
 
-Every release from an allowlisted plugin workflow must pass provenance, archive and
-real Jellyfin server checks before it merges into `manifest.json`; see
-[how plugins are checked](how-plugins-are-checked.md).
+The catalog updater verifies release provenance and inspects each archive before
+proposing a version. Direct manifest edits go through the catalog and server checks
+only. See [how plugins are checked](how-plugins-are-checked.md).
 
 <div class="vx-figure" markdown>
 

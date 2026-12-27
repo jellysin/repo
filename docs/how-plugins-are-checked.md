@@ -1,8 +1,8 @@
 # How plugins are checked
 
-Every entry in [`manifest.json`][manifest] must come from an allowlisted source
-repository and signer workflow, pass archive and real Jellyfin server checks, and
-remain immutable after publication.
+Every change to [`manifest.json`][manifest] goes through the catalog checks and
+real Jellyfin server tests. The updater also checks release provenance and inspects
+the archive. A direct manifest edit does not run those two updater checks.
 
 <div class="vx-figure" markdown>
 
@@ -18,7 +18,8 @@ does not replace reviewing the plugin's source code.
 
 ## Before an entry is listed
 
-New plugin versions go through two automated stages before merging to `main`.
+Versions proposed by the updater go through both stages below. Direct manifest
+changes go through the second stage.
 
 ### 1. Updater provenance and archive checks
 
