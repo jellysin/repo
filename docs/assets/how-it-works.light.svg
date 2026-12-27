@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 260" role="img">
+  <title>How a JellySin plugin release gets listed</title>
+  <desc>Signed plugin release passes signer, provenance and file checks, opens a pull request with a real Jellyfin server check, updates manifest.json, and reaches your Jellyfin server.</desc>
+
+  <g font-family="Inter, ui-sans-serif, sans-serif" text-anchor="middle" fill="#0f172a">
+    <rect x="16" y="20" width="236" height="92" rx="12" ry="12" fill="#06b6d4" fill-opacity="0.15" stroke="#06b6d4" stroke-width="2" />
+    <text x="134" y="57" font-size="16" font-weight="600">Signed plugin</text>
+    <text x="134" y="81" font-size="16" font-weight="600">release</text>
+
+    <rect x="284" y="20" width="252" height="92" rx="12" ry="12" fill="#3b82f6" fill-opacity="0.15" stroke="#3b82f6" stroke-width="2" />
+    <text x="410" y="57" font-size="16" font-weight="600">Checks</text>
+    <text x="410" y="81" font-size="15">signer, provenance, files</text>
+
+    <rect x="568" y="20" width="236" height="92" rx="12" ry="12" fill="#8b5cf6" fill-opacity="0.15" stroke="#8b5cf6" stroke-width="2" />
+    <text x="686" y="57" font-size="16" font-weight="600">Pull request</text>
+    <text x="686" y="81" font-size="15">with server check</text>
+
+    <rect x="140" y="148" width="248" height="92" rx="12" ry="12" fill="#06b6d4" fill-opacity="0.15" stroke="#06b6d4" stroke-width="2" />
+    <text x="264" y="200" font-size="16" font-weight="600">manifest.json</text>
+
+    <rect x="432" y="148" width="248" height="92" rx="12" ry="12" fill="#8b5cf6" fill-opacity="0.15" stroke="#8b5cf6" stroke-width="2" />
+    <text x="556" y="185" font-size="16" font-weight="600">Your Jellyfin</text>
+    <text x="556" y="209" font-size="16" font-weight="600">server</text>
+  </g>
+
+  <g stroke="#3b82f6" stroke-width="2" fill="none">
+    <line x1="252" y1="66" x2="276" y2="66" />
+    <line x1="536" y1="66" x2="560" y2="66" />
+    <path d="M 686 112 L 686 124 Q 686 130 680 130 L 270 130 Q 264 130 264 136 L 264 140" />
+    <line x1="388" y1="194" x2="424" y2="194" />
+  </g>
+
+  <g fill="#3b82f6">
+    <polygon points="284,66 274,60 274,72" />
+    <polygon points="568,66 558,60 558,72" />
+    <polygon points="264,148 258,138 270,138" />
+    <polygon points="432,194 422,188 422,200" />
+  </g>
+</svg>
