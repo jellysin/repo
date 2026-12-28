@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: jellysin/release-helper/actions/catalog@fdc3bacd4a87749466c1af6d25a08fdefb4c500f # v1.7.2
+      - uses: jellysin/release-helper/actions/catalog@296f4f8fd5d0cc80dd0e57ef089d6e7797d2a48c # v1.7.3
         with:
           token: ${{ github.token }}
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
